@@ -14,46 +14,7 @@
 }
 
 /* ========================================
-   Tab Buttons
-   ======================================== */
-.view-tabs {
-  display: flex;
-  gap: 6px;
-}
-
-.tab-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all var(--transition);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-family);
-  white-space: nowrap;
-}
-
-.tab-btn:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-hover);
-  color: var(--text-primary);
-}
-
-.tab-btn.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 112, 192, 0.3);
-}
-
-/* ========================================
-   Category Bar (SpotSense legacy)
+   Category Bar
    ======================================== */
 .category-bar {
   position: absolute;
@@ -62,45 +23,69 @@
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  animation: fade-in var(--transition-slow) ease-out;
 }
 
 .category-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
+  gap: 7px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-full);
+  background: rgba(15, 15, 20, 0.6);
   color: var(--text-secondary);
   font-family: var(--font-family);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: all var(--transition-base);
   white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 .category-btn:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--border-hover);
+  background: rgba(30, 30, 48, 0.8);
+  border-color: var(--border-glass-hover);
   color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
 .category-btn.active {
-  background: var(--accent);
   color: #fff;
-  border-color: var(--accent);
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.category-btn.active[data-type="cafe"] {
+  background: var(--cat-cafe);
+  box-shadow: 0 4px 20px rgba(225, 112, 85, 0.4);
+}
+.category-btn.active[data-type="hospital"] {
+  background: var(--cat-hospital);
+  box-shadow: 0 4px 20px rgba(9, 132, 227, 0.4);
+}
+.category-btn.active[data-type="gym"] {
+  background: var(--cat-gym);
+  box-shadow: 0 4px 20px rgba(0, 184, 148, 0.4);
+}
+.category-btn.active[data-type="atm"] {
+  background: var(--cat-atm);
+  color: #1a1a24;
+  box-shadow: 0 4px 20px rgba(253, 203, 110, 0.4);
+}
+.category-btn.active[data-type="restaurant"] {
+  background: var(--cat-restaurant);
+  box-shadow: 0 4px 20px rgba(232, 67, 147, 0.4);
 }
 
 .category-icon {
-  font-size: 0.95rem;
+  font-size: 1.1rem;
 }
 
 /* ========================================
@@ -112,47 +97,44 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
-  width: 380px;
+  width: 400px;
   max-width: calc(100% - 40px);
-  animation: fade-in var(--transition-slow) ease-out;
+  animation: slide-up var(--transition-slow) ease-out;
 }
 
 .place-card {
-  padding: 20px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  border-radius: var(--radius-lg);
   position: relative;
 }
 
 .place-card-close {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
   border: none;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-muted);
-  font-size: 1rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-size: 1.1rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--transition);
+  transition: all var(--transition-fast);
 }
 
 .place-card-close:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.15);
   color: var(--text-primary);
 }
 
 .place-card h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
   padding-right: 32px;
   line-height: 1.3;
 }
@@ -160,55 +142,55 @@
 .place-card-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
 .place-rating {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.82rem;
-  color: var(--status-mod);
+  gap: 5px;
+  font-size: 0.88rem;
+  color: var(--warning);
   font-weight: 600;
 }
 
 .place-rating-count {
   color: var(--text-muted);
   font-weight: 400;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .place-status {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 0.72rem;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.03em;
 }
 
 .place-status.open {
-  background: var(--status-low-bg);
-  color: var(--status-low);
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .place-status.closed {
-  background: var(--status-high-bg);
-  color: var(--status-high);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .place-distance {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
 
 .place-address {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   line-height: 1.5;
   margin-top: 4px;
@@ -225,21 +207,24 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--bg-navy);
-  gap: 24px;
+  background: var(--bg-primary);
+  gap: 28px;
 }
 
 .loader-logo {
-  font-size: 1.4rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .loader-ring-container {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
 }
 
 .loader-pin {
@@ -247,25 +232,31 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 1.4rem;
+  font-size: 1.8rem;
   z-index: 2;
+  animation: float 2s ease-in-out infinite;
 }
 
 .loader-ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.5px solid var(--accent);
-  opacity: 0.3;
-  animation: pulse-ring 2s ease-out infinite;
+  border: 2px solid var(--accent);
+  opacity: 0.4;
+  animation: pulse-ring 1.8s ease-out infinite;
 }
 
-.loader-ring:nth-child(2) { animation-delay: 0.6s; }
-.loader-ring:nth-child(3) { animation-delay: 1.2s; }
+.loader-ring:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.loader-ring:nth-child(3) {
+  animation-delay: 1.2s;
+}
 
 .loader-text {
-  font-size: 0.82rem;
-  color: var(--text-muted);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -274,23 +265,21 @@
 }
 
 .loader-error p {
-  color: var(--status-high);
+  color: var(--danger);
   margin-bottom: 16px;
   font-weight: 500;
-  font-size: 0.85rem;
 }
 
 .loader-error button {
-  padding: 8px 20px;
+  padding: 10px 24px;
   border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-light);
   font-family: var(--font-family);
   font-weight: 600;
-  font-size: 0.8rem;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: all var(--transition-base);
 }
 
 .loader-error button:hover {
@@ -309,39 +298,43 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
+  gap: 10px;
+  padding: 12px 24px;
+  border-radius: var(--radius-full);
+  animation: fade-in var(--transition-base) ease-out;
 }
 
 .loading-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-glass);
+  border-top-color: var(--accent-light);
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 
 .loading-places span {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
 
 /* ========================================
-   User Location Marker (overlay styles)
+   User Location Marker
    ======================================== */
+.user-marker {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
 .user-marker-dot {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background: var(--accent);
-  border: 2.5px solid #fff;
+  border: 3px solid #fff;
   border-radius: 50%;
-  box-shadow: 0 0 8px rgba(0, 112, 192, 0.4);
+  box-shadow: 0 0 10px var(--accent-glow), var(--shadow-sm);
   position: absolute;
   top: 50%;
   left: 50%;
@@ -354,19 +347,19 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 36px;
-  height: 36px;
-  background: rgba(0, 112, 192, 0.15);
+  width: 40px;
+  height: 40px;
+  background: var(--accent-glow);
   border-radius: 50%;
-  animation: pulse-ring 2.5s ease-out infinite;
+  animation: pulse-ring 2s ease-out infinite;
 }
 
 /* ========================================
    Place Marker
    ======================================== */
 .place-marker {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   display: flex;
@@ -375,29 +368,30 @@
   border: 2px solid rgba(255, 255, 255, 0.3);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: all var(--transition);
+  transition: all var(--transition-fast);
 }
 
 .place-marker:hover {
-  transform: rotate(-45deg) scale(1.1);
+  transform: rotate(-45deg) scale(1.15);
+  box-shadow: var(--shadow-md);
 }
 
 .place-marker.selected {
-  transform: rotate(-45deg) scale(1.15);
+  transform: rotate(-45deg) scale(1.2);
   border-color: #fff;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
 }
 
 .place-marker-icon {
   transform: rotate(45deg);
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
-.place-marker[data-type="cafe"]       { background: #C15B3F; }
-.place-marker[data-type="hospital"]   { background: #0984E3; }
-.place-marker[data-type="gym"]        { background: #00A87D; }
-.place-marker[data-type="atm"]        { background: #C99000; }
-.place-marker[data-type="restaurant"] { background: #C03577; }
+.place-marker[data-type="cafe"] { background: var(--cat-cafe); }
+.place-marker[data-type="hospital"] { background: var(--cat-hospital); }
+.place-marker[data-type="gym"] { background: var(--cat-gym); }
+.place-marker[data-type="atm"] { background: var(--cat-atm); }
+.place-marker[data-type="restaurant"] { background: var(--cat-restaurant); }
 
 /* ========================================
    Responsive
@@ -405,8 +399,8 @@
 @media (max-width: 640px) {
   .category-bar {
     top: 12px;
-    gap: 4px;
-    padding: 6px 10px;
+    gap: 6px;
+    padding: 8px 12px;
     max-width: calc(100% - 24px);
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -418,20 +412,15 @@
   }
 
   .category-btn {
-    padding: 6px 12px;
-    font-size: 0.75rem;
+    padding: 8px 14px;
+    font-size: 0.78rem;
   }
 
   .place-card-overlay {
-    bottom: 16px;
+    bottom: 20px;
   }
 
   .place-card {
-    padding: 16px;
-  }
-
-  .navbar {
-    padding: 0 12px;
-    height: 48px;
+    padding: 18px;
   }
 }
