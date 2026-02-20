@@ -1,141 +1,131 @@
 import { useState, useEffect, useCallback } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import TrafficMap from './components/TrafficMap';
-import StatsBar from './components/StatsBar';
-import ControlPanel from './components/ControlPanel';
-import ParkingTracker from './components/ParkingTracker';
+import LocationLoader from './components/LocationLoader';
+import CategoryBar from './components/CategoryBar';
+import MapView from './components/MapView';
+import PlaceCard from './components/PlaceCard';
+import './App.css';
 
 const API_BASE = 'http://localhost:3001/api';
-const LIBRARIES = ['visualization', 'routes', 'places'];
 
 export default function App() {
-  const [junctions, setJunctions] = useState([]);
-  const [cacheData, setCacheData] = useState(null);
-  const [showHeatmap, setShowHeatmap] = useState(false);
-  const [routeStatus, setRouteStatus] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
-  const [isManualMode, setIsManualMode] = useState(false);
-  const [incidents, setIncidents] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [activeView, setActiveView] = useState('traffic'); // 'traffic' or 'parking'
+  const [locationError, setLocationError] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [places, setPlaces] = useState([]);
+  const [selectedPlace, setSelectedPlace] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  // --- 0. Helpers ---
-  const addIncident = (msg, type = 'info') => {
-    setIncidents(prev => [{
-      id: Date.now(),
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      msg,
-      type
-    }, ...prev].slice(0, 10)); // Keep last 10
-  };
+  // --- Detect user location ---
+  const detectLocation = useCallback(() => {
+    setLocationError(null);
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by your browser.');
+      return;
+    }
 
-  // --- 1. Live Simulator ---
-  useEffect(() => {
-    if (junctions.length === 0) return;
-    
-    const interval = setInterval(() => {
-      setJunctions(prev => prev.map(j => {
-        const change = Math.floor(Math.random() * 7) - 3; // -3 to +3
-        const newScore = Math.max(0, Math.min(100, j.congestion_score + change));
-        const newSev = newScore > 80 ? 'high' : newScore > 50 ? 'mod' : 'low';
-        return { ...j, congestion_score: newScore, severity: newSev };
-      }));
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [junctions.length]);
-
-  // --- 2. Track User Location ---
-  useEffect(() => {
-    if (!navigator.geolocation || isManualMode) return;
-
-    const watchId = navigator.geolocation.watchPosition(
+    navigator.geolocation.getCurrentPosition(
       (pos) => {
-        if (isManualMode) return; // Fail-safe check
         setUserLocation({
           lat: pos.coords.latitude,
-          lng: pos.coords.longitude
+          lng: pos.coords.longitude,
         });
       },
-      (err) => console.error("Geolocation error:", err),
-      { enableHighAccuracy: true }
+      (err) => {
+        const messages = {
+          1: 'Location access denied. Please enable location permissions.',
+          2: 'Unable to determine your location. Please try again.',
+          3: 'Location request timed out. Please try again.',
+        };
+        setLocationError(messages[err.code] || 'Failed to detect location.');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
-
-    return () => navigator.geolocation.clearWatch(watchId);
-  }, [isManualMode]);
-
-  // --- 1. Load Junctions (Redis Demo) ---
-  const fetchJunctions = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await fetch(`${API_BASE}/junctions`);
-      const data = await res.json();
-      
-      setJunctions(data.data || []);
-      setCacheData({
-        source: data.source,
-        timeMs: data.timeMs
-      });
-    } catch (err) {
-      console.error("Failed to load junctions", err);
-    } finally {
-      setLoading(false);
-    }
   }, []);
 
   useEffect(() => {
-    fetchJunctions();
-  }, [fetchJunctions]);
+    detectLocation();
+  }, [detectLocation]);
 
-  // --- 2. Clear Cache Handler ---
-  const handleClearCache = async () => {
-    await fetch(`${API_BASE}/cache/clear`, { method: 'DELETE' });
-    // Reload to show "Miss"
-    fetchJunctions();
+  // --- Fetch nearby places ---
+  const fetchPlaces = useCallback(
+    async (type) => {
+      if (!userLocation) return;
+
+      setLoading(true);
+      setSelectedPlace(null);
+
+      try {
+        const url = `${API_BASE}/nearby?lat=${userLocation.lat}&lng=${userLocation.lng}&type=${type}`;
+        const res = await fetch(url);
+
+        if (!res.ok) {
+          throw new Error(`API returned ${res.status}`);
+        }
+
+        const data = await res.json();
+        setPlaces(data.places || []);
+      } catch (err) {
+        console.error('Failed to fetch places:', err);
+        setPlaces([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [userLocation]
+  );
+
+  // --- Category selection ---
+  const handleCategorySelect = (type) => {
+    if (selectedCategory === type) {
+      // Toggle off
+      setSelectedCategory(null);
+      setPlaces([]);
+      setSelectedPlace(null);
+      return;
+    }
+    setSelectedCategory(type);
+    fetchPlaces(type);
   };
+
+  // --- Loading / Error state ---
+  if (!userLocation) {
+    return (
+      <LocationLoader error={locationError} onRetry={detectLocation} />
+    );
+  }
 
   const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 
-  if (loading && junctions.length === 0) {
-    return <div style={{ color: '#fff', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading CityFlow...</div>;
-  }
-
   return (
-    <APIProvider apiKey={mapsKey} libraries={LIBRARIES}>
-      <StatsBar 
-        junctions={junctions} 
-        cacheData={cacheData} 
-        onClearCache={handleClearCache} 
-        activeView={activeView}
-        setActiveView={setActiveView}
-      />
+    <APIProvider apiKey={mapsKey}>
+      <div className="app">
+        <MapView
+          center={userLocation}
+          places={places}
+          selectedPlace={selectedPlace}
+          onSelectPlace={setSelectedPlace}
+          selectedCategory={selectedCategory}
+        />
 
-      <div className="main-content">
-        {activeView === 'traffic' ? (
-          <>
-            <TrafficMap 
-              junctions={junctions}
-              showHeatmap={showHeatmap}
-              routeData={routeStatus}
-              userLocation={userLocation}
-              setUserLocation={setUserLocation}
-              isManualMode={isManualMode}
-              addIncident={addIncident}
-            />
-            <ControlPanel 
-              showHeatmap={showHeatmap}
-              setShowHeatmap={setShowHeatmap}
-              onRouteSelect={setRouteStatus}
-              routeStatus={routeStatus}
-              userLocation={userLocation}
-              isManualMode={isManualMode}
-              setIsManualMode={setIsManualMode}
-              addIncident={addIncident}
-              incidents={incidents}
-            />
-          </>
-        ) : (
-          <ParkingTracker />
+        <CategoryBar
+          selected={selectedCategory}
+          onSelect={handleCategorySelect}
+        />
+
+        {loading && (
+          <div className="loading-places glass">
+            <div className="loading-spinner"></div>
+            <span>Finding places nearby…</span>
+          </div>
+        )}
+
+        {selectedPlace && !loading && (
+          <PlaceCard
+            place={selectedPlace}
+            userLocation={userLocation}
+            onClose={() => setSelectedPlace(null)}
+          />
         )}
       </div>
     </APIProvider>
