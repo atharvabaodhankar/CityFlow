@@ -53,7 +53,7 @@ Discover nearby **Cafes, Hospitals, Gyms, ATMs & Restaurants** on an interactive
 ### 1. Clone & install
 
 ```bash
-git clone https://github.com/atharvabaodhankar/SpotSense.git
+git clone https://github.com/your-username/SpotSense.git
 cd SpotSense
 
 # Install backend
