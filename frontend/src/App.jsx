@@ -1,132 +1,76 @@
 import { useState, useEffect, useCallback } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import LocationLoader from './components/LocationLoader';
-import CategoryBar from './components/CategoryBar';
-import MapView from './components/MapView';
-import PlaceCard from './components/PlaceCard';
-import './App.css';
+import TrafficMap from './components/TrafficMap';
+import StatsBar from './components/StatsBar';
+import ControlPanel from './components/ControlPanel';
 
 const API_BASE = 'http://localhost:3001/api';
+const LIBRARIES = ['visualization', 'routes', 'places'];
 
 export default function App() {
-  const [userLocation, setUserLocation] = useState(null);
-  const [locationError, setLocationError] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState(null);
-  const [places, setPlaces] = useState([]);
-  const [selectedPlace, setSelectedPlace] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [junctions, setJunctions] = useState([]);
+  const [cacheData, setCacheData] = useState(null);
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  const [routeStatus, setRouteStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // --- Detect user location ---
-  const detectLocation = useCallback(() => {
-    setLocationError(null);
-    if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported by your browser.');
-      return;
+  // --- 1. Load Junctions (Redis Demo) ---
+  const fetchJunctions = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE}/junctions`);
+      const data = await res.json();
+      
+      setJunctions(data.data || []);
+      setCacheData({
+        source: data.source,
+        timeMs: data.timeMs
+      });
+    } catch (err) {
+      console.error("Failed to load junctions", err);
+    } finally {
+      setLoading(false);
     }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserLocation({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        });
-      },
-      (err) => {
-        const messages = {
-          1: 'Location access denied. Please enable location permissions.',
-          2: 'Unable to determine your location. Please try again.',
-          3: 'Location request timed out. Please try again.',
-        };
-        setLocationError(messages[err.code] || 'Failed to detect location.');
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-    );
   }, []);
 
   useEffect(() => {
-    detectLocation();
-  }, [detectLocation]);
+    fetchJunctions();
+  }, [fetchJunctions]);
 
-  // --- Fetch nearby places ---
-  const fetchPlaces = useCallback(
-    async (type) => {
-      if (!userLocation) return;
-
-      setLoading(true);
-      setSelectedPlace(null);
-
-      try {
-        const url = `${API_BASE}/nearby?lat=${userLocation.lat}&lng=${userLocation.lng}&type=${type}`;
-        const res = await fetch(url);
-
-        if (!res.ok) {
-          throw new Error(`API returned ${res.status}`);
-        }
-
-        const data = await res.json();
-        setPlaces(data.places || []);
-      } catch (err) {
-        console.error('Failed to fetch places:', err);
-        setPlaces([]);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [userLocation]
-  );
-
-  // --- Category selection ---
-  const handleCategorySelect = (type) => {
-    if (selectedCategory === type) {
-      // Toggle off
-      setSelectedCategory(null);
-      setPlaces([]);
-      setSelectedPlace(null);
-      return;
-    }
-    setSelectedCategory(type);
-    fetchPlaces(type);
+  // --- 2. Clear Cache Handler ---
+  const handleClearCache = async () => {
+    await fetch(`${API_BASE}/cache/clear`, { method: 'DELETE' });
+    // Reload to show "Miss"
+    fetchJunctions();
   };
-
-  // --- Loading / Error state ---
-  if (!userLocation) {
-    return (
-      <LocationLoader error={locationError} onRetry={detectLocation} />
-    );
-  }
 
   const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 
+  if (loading && junctions.length === 0) {
+    return <div style={{ color: '#fff', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading CityFlow...</div>;
+  }
+
   return (
-    <APIProvider apiKey={mapsKey}>
-      <div className="app">
-        <MapView
-          center={userLocation}
-          places={places}
-          selectedPlace={selectedPlace}
-          onSelectPlace={setSelectedPlace}
-          selectedCategory={selectedCategory}
+    <APIProvider apiKey={mapsKey} libraries={LIBRARIES}>
+      <StatsBar 
+        junctions={junctions} 
+        cacheData={cacheData} 
+        onClearCache={handleClearCache} 
+      />
+
+      <div className="main-content">
+        <TrafficMap 
+          junctions={junctions}
+          showHeatmap={showHeatmap}
+          routeData={routeStatus}
         />
 
-        <CategoryBar
-          selected={selectedCategory}
-          onSelect={handleCategorySelect}
+        <ControlPanel 
+          showHeatmap={showHeatmap}
+          setShowHeatmap={setShowHeatmap}
+          onRouteSelect={setRouteStatus}
+          routeStatus={routeStatus}
         />
-
-        {loading && (
-          <div className="loading-places glass">
-            <div className="loading-spinner"></div>
-            <span>Finding places nearby…</span>
-          </div>
-        )}
-
-        {selectedPlace && !loading && (
-          <PlaceCard
-            place={selectedPlace}
-            userLocation={userLocation}
-            onClose={() => setSelectedPlace(null)}
-          />
-        )}
       </div>
     </APIProvider>
   );
