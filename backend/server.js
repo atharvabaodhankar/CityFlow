@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import nearbyRouter from './routes/nearby.js';
+import trafficRouter from './routes/traffic.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -9,7 +10,7 @@ const PORT = process.env.PORT || 3001;
 // CORS — allow frontend dev server
 app.use(cors({
   origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
-  methods: ['GET'],
+  methods: ['GET', 'POST', 'DELETE'],
 }));
 
 app.use(express.json());
@@ -19,7 +20,8 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.use('/api', nearbyRouter);
+app.use('/api', nearbyRouter);  // Original SpotSense route
+app.use('/api', trafficRouter); // New CityFlow traffic routes
 
 // Global error handler
 app.use((err, _req, res, _next) => {
@@ -28,5 +30,5 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 SpotSense API running on http://localhost:${PORT}`);
+  console.log(`🚀 SpotSense/CityFlow API running on http://localhost:${PORT}`);
 });
