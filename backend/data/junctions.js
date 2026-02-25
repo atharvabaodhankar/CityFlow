@@ -1,12 +1,84 @@
-export const junctions = [
-  { id: 'j1', name: 'Hutatma Chowk', lat: 17.6868, lng: 75.9073, congestion_score: 82, severity: 'high' },
-  { id: 'j2', name: 'Bus Stand Chowk', lat: 17.6835, lng: 75.9156, congestion_score: 45, severity: 'moderate' },
-  { id: 'j3', name: 'Hotgi Naka', lat: 17.6712, lng: 75.9102, congestion_score: 28, severity: 'low' },
-  { id: 'j4', name: 'Market Yard', lat: 17.6810, lng: 75.9220, congestion_score: 91, severity: 'high' },
-  { id: 'j5', name: 'Railway Station', lat: 17.6801, lng: 75.9201, congestion_score: 60, severity: 'moderate' },
-  { id: 'j6', name: 'Murarji Peth', lat: 17.6923, lng: 75.9045, congestion_score: 33, severity: 'low' },
-  { id: 'j7', name: 'Vijapur Naka', lat: 17.6750, lng: 75.8990, congestion_score: 74, severity: 'high' },
-  { id: 'j8', name: 'Akkalkot Naka', lat: 17.6780, lng: 75.9310, congestion_score: 55, severity: 'moderate' },
-  { id: 'j9', name: 'Shelgi', lat: 17.6650, lng: 75.9150, congestion_score: 20, severity: 'low' },
-  { id: 'j10', name: 'Kamgar Chowk', lat: 17.6890, lng: 75.9200, congestion_score: 68, severity: 'moderate' },
+const junctions = [
+  {
+    "id": "hutatma_chowk",
+    "name": "Hutatma Chowk",
+    "lat": 17.6700736,
+    "lng": 75.9010467,
+    "congestion_score": 58,
+    "severity": "moderate"
+  },
+  {
+    "id": "cbs_chowk_bus_stand",
+    "name": "CBS Chowk Bus Stand",
+    "lat": 17.6588851,
+    "lng": 75.9202279,
+    "congestion_score": 81,
+    "severity": "high"
+  },
+  {
+    "id": "hotgi_naka",
+    "name": "Hotgi Naka",
+    "lat": 17.5616694,
+    "lng": 75.9869609,
+    "congestion_score": 39,
+    "severity": "moderate"
+  },
+  {
+    "id": "market_yard_chowk",
+    "name": "Market Yard Chowk",
+    "lat": 17.6840774,
+    "lng": 75.92835889999999,
+    "congestion_score": 27,
+    "severity": "low"
+  },
+  {
+    "id": "railway_station_chowk",
+    "name": "Railway Station Chowk",
+    "lat": 17.6598717,
+    "lng": 75.92659680000001,
+    "congestion_score": 32,
+    "severity": "moderate"
+  },
+  {
+    "id": "murarji_peth_chowk",
+    "name": "Murarji Peth Chowk",
+    "lat": 17.6781836,
+    "lng": 75.89457,
+    "congestion_score": 75,
+    "severity": "high"
+  },
+  {
+    "id": "vijapur_naka",
+    "name": "Vijapur Naka",
+    "lat": 17.6464521,
+    "lng": 75.8996995,
+    "congestion_score": 55,
+    "severity": "moderate"
+  },
+  {
+    "id": "akkalkot_naka",
+    "name": "Akkalkot Naka",
+    "lat": 17.679504,
+    "lng": 75.89860329999999,
+    "congestion_score": 30,
+    "severity": "low"
+  },
+  {
+    "id": "shelgi_chowk",
+    "name": "Shelgi Chowk",
+    "lat": 17.6936392,
+    "lng": 75.93180799999999,
+    "congestion_score": 66,
+    "severity": "high"
+  },
+  {
+    "id": "kamgar_chowk",
+    "name": "Kamgar Chowk",
+    "lat": 17.6700736,
+    "lng": 75.9010467,
+    "congestion_score": 20,
+    "severity": "low"
+  }
 ];
+
+module.exports = junctions;

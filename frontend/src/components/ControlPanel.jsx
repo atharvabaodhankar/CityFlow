@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
-import { geocodeJunctions } from '../utils/geocode';
+
 
 const EMERGENCY_ROUTES = [
   { id: 'ambulance', label: '🚑 Ambulance', from: 'Bus Stand Chowk', to: 'Civil Hospital', origin: '17.6835, 75.9156', dest: '17.6740, 75.9085' },
@@ -126,13 +126,6 @@ export default function ControlPanel({
           </div>
         </div>
       )}
-      <button 
-        className="btn-outline" 
-        style={{ marginTop: 20, width: '100%', fontSize: '0.75rem', color: '#aaa', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10 }}
-        onClick={() => geocodeJunctions()}
-      >
-        🔍 Log Coordinates
-      </button>
     </div>
   );
 }
