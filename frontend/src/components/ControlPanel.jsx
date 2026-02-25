@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
+import { geocodeJunctions } from '../utils/geocode';
 
 const EMERGENCY_ROUTES = [
   { id: 'ambulance', label: '🚑 Ambulance', from: 'Bus Stand Chowk', to: 'Civil Hospital', origin: '17.6835, 75.9156', dest: '17.6740, 75.9085' },
