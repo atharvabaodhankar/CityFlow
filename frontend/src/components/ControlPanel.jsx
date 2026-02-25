@@ -125,6 +125,13 @@ export default function ControlPanel({
           </div>
         </div>
       )}
+      <button 
+        className="btn-outline" 
+        style={{ marginTop: 20, width: '100%', fontSize: '0.75rem', color: '#aaa', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10 }}
+        onClick={() => geocodeJunctions()}
+      >
+        🔍 Log Coordinates
+      </button>
     </div>
   );
 }
