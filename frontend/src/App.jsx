@@ -12,7 +12,26 @@ export default function App() {
   const [cacheData, setCacheData] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [routeStatus, setRouteStatus] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // --- 0. Track User Location ---
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setUserLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        });
+      },
+      (err) => console.error("Geolocation error:", err),
+      { enableHighAccuracy: true }
+    );
+
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, []);
 
   // --- 1. Load Junctions (Redis Demo) ---
   const fetchJunctions = useCallback(async () => {
@@ -63,6 +82,7 @@ export default function App() {
           junctions={junctions}
           showHeatmap={showHeatmap}
           routeData={routeStatus}
+          userLocation={userLocation}
         />
 
         <ControlPanel 
@@ -70,6 +90,7 @@ export default function App() {
           setShowHeatmap={setShowHeatmap}
           onRouteSelect={setRouteStatus}
           routeStatus={routeStatus}
+          userLocation={userLocation}
         />
       </div>
     </APIProvider>
