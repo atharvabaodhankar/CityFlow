@@ -1,4 +1,4 @@
-const junctions = [
+export const junctions = [
   {
     "id": "hutatma_chowk",
     "name": "Hutatma Chowk",
@@ -80,5 +80,3 @@ const junctions = [
     "severity": "low"
   }
 ];
-
-module.exports = junctions;

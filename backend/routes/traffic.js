@@ -41,7 +41,6 @@ router.get('/junctions', async (req, res) => {
 
     // 2. Cache Miss -> Use Hardcoded Data
     // Simulate slight delay to make Redis win obvious
-    // In real world, this would be a DB call
     await new Promise(r => setTimeout(r, 100)); 
 
     // 3. Set Cache (300s TTL)
