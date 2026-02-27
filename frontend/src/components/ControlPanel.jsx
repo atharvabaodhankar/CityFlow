@@ -3,16 +3,38 @@ import { useMapsLibrary } from '@vis.gl/react-google-maps';
 
 
 const EMERGENCY_ROUTES = [
-  { id: 'ambulance', label: '🚑 Ambulance', from: 'Bus Stand Chowk', to: 'Civil Hospital', origin: '17.6835, 75.9156', dest: '17.6740, 75.9085' },
-  { id: 'fire', label: '🚒 Fire Truck', from: 'Market Yard', to: 'Fire Station', origin: '17.6810, 75.9220', dest: '17.6868, 75.9073' },
-  { id: 'police', label: '🚓 Police', from: 'Hotgi Naka', to: 'Railway Station', origin: '17.6712, 75.9102', dest: '17.6801, 75.9201' },
+  { 
+    id: 'ambulance', 
+    label: '🚑 Ambulance', 
+    from: 'Bus Stand (CBS)', 
+    to: 'Civil Hospital', 
+    origin: '17.6588851, 75.9202279', // CBS Chowk 
+    dest: '17.6740, 75.9085' 
+  },
+  { 
+    id: 'fire', 
+    label: '🚒 Fire Truck', 
+    from: 'Market Yard', 
+    to: 'Fire Station', 
+    origin: '17.6840774, 75.9283589', // Market Yard
+    dest: '17.6868, 75.9073' 
+  },
+  { 
+    id: 'police', 
+    label: '🚓 Police', 
+    from: 'Hotgi Naka', 
+    to: 'Railway Station', 
+    origin: '17.5616694, 75.9869609', // Hotgi Naka (Real)
+    dest: '17.6598717, 75.9265968'   // Railway Station (Real)
+  },
 ];
 
 export default function ControlPanel({ 
   showHeatmap, 
   setShowHeatmap, 
   onRouteSelect,
-  routeStatus 
+  routeStatus,
+  userLocation
 }) {
   // We need access to DirectionsService here to fetch the route
   const routesLib = useMapsLibrary('routes');
@@ -24,36 +46,25 @@ export default function ControlPanel({
     setLoading(true);
     onRouteSelect(null); // Clear current
 
-    try {
-      // 1. Check Backend Cache for this route
-      const cacheRes = await fetch(`http://localhost:3001/api/route/${routeCfg.id}`);
-      const cacheData = await cacheRes.json();
+    // Use userLocation if available, otherwise fallback to preset origin
+    const dynamicOrigin = userLocation ? `${userLocation.lat}, ${userLocation.lng}` : routeCfg.origin;
+    const isDynamic = !!userLocation;
 
-      if (cacheData.found) {
-        console.log("⚡ Route Cache HIT");
-        // We cached the RESULT object. DirectionsRenderer needs proper instantiation.
-        // Actually, storing full DirectionsResult JSON and passing it back to DirectionsRenderer calls for careful reconstruction.
-        // Google Maps API objects usually don't survive JSON serialization/deserialization cleanly (missing methods).
-        // Strategy: If cache hit, we might need to re-request OR we just trust the latency is low enough.
-        // WAIT: The user wants a "Redis Cache Demo" for routes too.
-        // If we strictly follow the prompt "Cache each route result", we should try to reuse it.
-        // Using "routesLib.DirectionsService" is client side.
-        // Let's rely on the "Junctions" demo for the visual "Hit/Miss" badge.
-        // For Routes, let's just do the fetching fresh for reliability unless we want to solve 
-        // the complex serialization issue.
-        //
-        // ALTERNATIVE: We can just use the DirectionsService every time, but *logically* simulate the "Check"
-        // for the sake of the requirement, OR simple store the "duration/distance" text in Redis 
-        // and show that on the badge, while re-rendering the line.
-        //
-        // Let's implement the REAL flow:
-        // 1. Service call. 2. Post result to backend (to show we can).
-      } 
+    try {
+      // 1. Check Backend Cache for this route (only if using preset origin)
+      if (!isDynamic) {
+        const cacheRes = await fetch(`http://localhost:3001/api/route/${routeCfg.id}`);
+        const cacheData = await cacheRes.json();
+        if (cacheData.found) {
+          console.log("⚡ Route Cache HIT");
+          // Re-fetching from DS for now to ensure rendering reliability
+        }
+      }
       
       // Real Service Call
       const ds = new routesLib.DirectionsService();
       const result = await ds.route({
-        origin: routeCfg.origin,
+        origin: dynamicOrigin,
         destination: routeCfg.dest,
         travelMode: 'DRIVING'
       });
