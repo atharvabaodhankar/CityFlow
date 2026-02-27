@@ -13,14 +13,16 @@ export default function App() {
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [routeStatus, setRouteStatus] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
+  const [isManualMode, setIsManualMode] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // --- 0. Track User Location ---
   useEffect(() => {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation || isManualMode) return;
 
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
+        if (isManualMode) return; // Fail-safe check
         setUserLocation({
           lat: pos.coords.latitude,
           lng: pos.coords.longitude
@@ -31,7 +33,7 @@ export default function App() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, []);
+  }, [isManualMode]);
 
   // --- 1. Load Junctions (Redis Demo) ---
   const fetchJunctions = useCallback(async () => {
@@ -83,6 +85,8 @@ export default function App() {
           showHeatmap={showHeatmap}
           routeData={routeStatus}
           userLocation={userLocation}
+          setUserLocation={setUserLocation}
+          isManualMode={isManualMode}
         />
 
         <ControlPanel 
@@ -91,6 +95,8 @@ export default function App() {
           onRouteSelect={setRouteStatus}
           routeStatus={routeStatus}
           userLocation={userLocation}
+          isManualMode={isManualMode}
+          setIsManualMode={setIsManualMode}
         />
       </div>
     </APIProvider>
