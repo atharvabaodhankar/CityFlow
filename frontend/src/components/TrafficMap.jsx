@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { APIProvider, Map, AdvancedMarker, InfoWindow } from '@vis.gl/react-google-maps';
 import HeatmapLayer from './HeatmapLayer';
 import TrafficLayer from './TrafficLayer';
@@ -10,23 +10,49 @@ const CENTER = { lat: 17.6868, lng: 75.9073 };
 export default function TrafficMap({ 
   junctions, 
   showHeatmap, 
-  routeData 
+  routeData,
+  userLocation,
+  setUserLocation,
+  isManualMode
 }) {
   const [selectedJunction, setSelectedJunction] = useState(null);
+  const [mapInstance, setMapInstance] = useState(null);
+
+  // Center map on user once when location is found
+  useEffect(() => {
+    if (mapInstance && userLocation) {
+      mapInstance.panTo({ lat: userLocation.lat, lng: userLocation.lng });
+    }
+  }, [mapInstance, userLocation]);
 
   return (
     <div style={{ width: '100%', height: '100%' }}>
       <Map
         defaultCenter={CENTER}
         defaultZoom={13}
-        mapId="cityflow-map" // Using same mapId or new one
+        mapId="cityflow-map"
         disableDefaultUI={true}
-        gestureHandling="greedy"
-        // Note: When using mapId (required for AdvancedMarker), map styles must be 
-        // configured in the Google Cloud Console -> Map Management -> Map Styles.
-        // Client-side "styles" prop is ignored/warned.
+        onVisualPropertiesChanged={e => setMapInstance(e.map)}
+        onClick={(e) => {
+          if (isManualMode && e.detail.latLng) {
+            setUserLocation({
+              lat: e.detail.latLng.lat,
+              lng: e.detail.latLng.lng
+            });
+          }
+        }}
       >
         <TrafficLayer />
+
+        {/* User Marker */}
+        {userLocation && (
+          <AdvancedMarker
+            position={{ lat: userLocation.lat, lng: userLocation.lng }}
+            title="Your Location"
+          >
+            <div className="user-marker"></div>
+          </AdvancedMarker>
+        )}
         
         {/* Heatmap Toggle */}
         <HeatmapLayer data={junctions} visible={showHeatmap} />
