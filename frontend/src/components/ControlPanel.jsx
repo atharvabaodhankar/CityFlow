@@ -34,7 +34,9 @@ export default function ControlPanel({
   setShowHeatmap, 
   onRouteSelect,
   routeStatus,
-  userLocation
+  userLocation,
+  isManualMode,
+  setIsManualMode
 }) {
   // We need access to DirectionsService here to fetch the route
   const routesLib = useMapsLibrary('routes');
@@ -97,7 +99,7 @@ export default function ControlPanel({
       <h3 style={{ marginBottom: 15, color: 'var(--accent-cyan)' }}>Control Center</h3>
       
       {/* Toggles */}
-      <div style={{ marginBottom: 20 }}>
+      <div style={{ marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button 
           className="btn-cyan" 
           style={{ width: '100%', background: showHeatmap ? 'var(--accent-cyan)' : '#333' }}
@@ -105,6 +107,20 @@ export default function ControlPanel({
         >
           {showHeatmap ? 'Hide Heatmap' : 'Show Heatmap'}
         </button>
+
+        <button 
+          className="btn-outline" 
+          style={{ width: '100%', borderColor: isManualMode ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.2)', color: isManualMode ? 'var(--accent-cyan)' : '#fff' }}
+          onClick={() => setIsManualMode(!isManualMode)}
+        >
+          {isManualMode ? '📍 Manual Mode: ON' : '📍 Manual Location'}
+        </button>
+
+        {isManualMode && (
+          <div style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontStyle: 'italic', textAlign: 'center' }}>
+            Click anywhere on the map to set your position
+          </div>
+        )}
       </div>
 
       {/* Emergency Section */}
