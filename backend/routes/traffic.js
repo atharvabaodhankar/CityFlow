@@ -99,6 +99,37 @@ router.post('/route/:routeId', async (req, res) => {
   }
 });
 
+// --- API: Report Congestion (Interaction Demo) ---
+router.post('/junction/:id/report', async (req, res) => {
+  const { id } = req.params;
+  const cacheKey = 'cityflow:junctions';
+
+  try {
+    if (!redis) return res.status(503).json({ error: 'Redis required' });
+
+    // 1. Get current cached junctions
+    let list = await redis.get(cacheKey);
+    if (!list) list = [...junctions];
+
+    // 2. Find and update
+    const idx = list.findIndex(j => j.id === id);
+    if (idx !== -1) {
+      list[idx].congestion_score = Math.min(100, list[idx].congestion_score + 20);
+      // Update severity
+      const s = list[idx].congestion_score;
+      list[idx].severity = s > 80 ? 'high' : s > 50 ? 'mod' : 'low';
+      
+      // 3. Save back
+      await redis.set(cacheKey, list, { ex: 300 });
+      return res.json({ success: true, data: list[idx] });
+    }
+    
+    res.status(404).json({ error: 'Junction not found' });
+  } catch (err) {
+    res.status(500).json({ error: 'Report failed' });
+  }
+});
+
 // --- API: Clear Cache for Demo ---
 router.delete('/cache/clear', async (req, res) => {
   try {
