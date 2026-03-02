@@ -36,7 +36,9 @@ export default function ControlPanel({
   routeStatus,
   userLocation,
   isManualMode,
-  setIsManualMode
+  setIsManualMode,
+  addIncident,
+  incidents
 }) {
   // We need access to DirectionsService here to fetch the route
   const routesLib = useMapsLibrary('routes');
@@ -71,6 +73,9 @@ export default function ControlPanel({
         travelMode: 'DRIVING'
       });
 
+      // Log the dispatch
+      addIncident(`${routeCfg.label.split(' ')[1]} Dispatched: ${routeCfg.from} → ${routeCfg.to}`, 'emergency');
+
       // Post to backend to "simulating" caching the event/result
       await fetch(`http://localhost:3001/api/route/${routeCfg.id}`, {
         method: 'POST',
@@ -92,14 +97,20 @@ export default function ControlPanel({
       position: 'absolute', 
       top: 80, 
       left: 20, 
-      width: 320, 
-      padding: 20,
-      zIndex: 10
+      width: 330, 
+      padding: 15,
+      zIndex: 10,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 15
     }}>
-      <h3 style={{ marginBottom: 15, color: 'var(--accent-cyan)' }}>Control Center</h3>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ color: 'var(--accent-cyan)' }}>Control Center</h3>
+        {loading && <span className="loader-mini"></span>}
+      </div>
       
       {/* Toggles */}
-      <div style={{ marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <button 
           className="btn-cyan" 
           style={{ width: '100%', background: showHeatmap ? 'var(--accent-cyan)' : '#333' }}
@@ -124,28 +135,30 @@ export default function ControlPanel({
       </div>
 
       {/* Emergency Section */}
-      <h4 style={{ marginBottom: 10, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 5 }}>
-        Emergency Routes
-      </h4>
-      
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {EMERGENCY_ROUTES.map(route => (
-          <button 
-            key={route.id}
-            className="btn-outline"
-            style={{ textAlign: 'left', display: 'flex', justifyContent: 'space-between' }}
-            onClick={() => handleEmergencyClick(route)}
-            disabled={loading}
-          >
-            <span>{route.label}</span>
-            <span style={{ fontSize: '0.7em', color: '#666' }}>Go ►</span>
-          </button>
-        ))}
+      <div>
+        <h4 style={{ fontSize: '0.9rem', marginBottom: 10, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 5 }}>
+          Emergency Routes
+        </h4>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {EMERGENCY_ROUTES.map(route => (
+            <button 
+              key={route.id}
+              className="btn-outline"
+              style={{ textAlign: 'left', display: 'flex', justifyContent: 'space-between', padding: '10px' }}
+              onClick={() => handleEmergencyClick(route)}
+              disabled={loading}
+            >
+              <span style={{ fontSize: '0.9rem' }}>{route.label}</span>
+              <span style={{ fontSize: '0.7em', color: '#666' }}>Go ►</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Route Status Info */}
       {routeStatus && (
-        <div style={{ marginTop: 15, background: 'rgba(0,0,0,0.3)', padding: 10, borderRadius: 4, fontSize: '0.85rem' }}>
+        <div style={{ background: 'rgba(0,0,0,0.3)', padding: 12, borderRadius: 4, fontSize: '0.85rem' }}>
           <div>⏱ <b>Time:</b> {routeStatus.routes[0].legs[0].duration.text}</div>
           <div>📏 <b>Dist:</b> {routeStatus.routes[0].legs[0].distance.text}</div>
           <div style={{ color: 'var(--accent-cyan)', fontSize: '0.75rem', marginTop: 5 }}>
@@ -153,6 +166,30 @@ export default function ControlPanel({
           </div>
         </div>
       )}
+
+      {/* Incident Log Component (Nested or Separate) — Let's put it here for space efficiency */}
+      <div style={{ marginTop: 'auto' }}>
+        <h4 style={{ fontSize: '0.9rem', marginBottom: 10, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 5 }}>
+          Live Dispatch Logs
+        </h4>
+        <div style={{ maxHeight: '200px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {incidents.length === 0 ? (
+            <div style={{ fontSize: '0.8rem', color: '#555', textAlign: 'center', padding: '10px' }}>No active incidents</div>
+          ) : (
+            incidents.map(inc => (
+              <div key={inc.id} style={{ 
+                fontSize: '0.75rem', 
+                padding: '6px', 
+                background: 'rgba(255,255,255,0.03)', 
+                borderLeft: `2px solid ${inc.type === 'emergency' ? 'var(--status-high)' : 'var(--accent-cyan)'}`,
+                borderRadius: '0 4px 4px 0'
+              }}>
+                <span style={{ color: '#888', marginRight: 5 }}>[{inc.time}]</span> {inc.msg}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   );
 }
