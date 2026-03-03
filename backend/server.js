@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import nearbyRouter from './routes/nearby.js';
 import trafficRouter from './routes/traffic.js';
+import parkingRouter from './routes/parking.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,6 +23,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api', nearbyRouter);  // Original SpotSense route
 app.use('/api', trafficRouter); // New CityFlow traffic routes
+app.use('/api', parkingRouter); // Parking geocoding routes
 
 // Global error handler
 app.use((err, _req, res, _next) => {
