@@ -110,45 +110,32 @@ export default function App() {
         setActiveView={setActiveView}
       />
 
-      <div className="main-content" style={{ position: 'relative', height: '100%', width: '100%' }}>
-        <TrafficMap 
-          junctions={junctions}
-          showHeatmap={showHeatmap}
-          routeData={routeStatus}
-          userLocation={userLocation}
-          setUserLocation={setUserLocation}
-          isManualMode={isManualMode}
-          addIncident={addIncident}
-        />
-
-        {activeView === 'traffic' && (
-          <ControlPanel 
-            showHeatmap={showHeatmap}
-            setShowHeatmap={setShowHeatmap}
-            onRouteSelect={setRouteStatus}
-            routeStatus={routeStatus}
-            userLocation={userLocation}
-            isManualMode={isManualMode}
-            setIsManualMode={setIsManualMode}
-            addIncident={addIncident}
-            incidents={incidents}
-          />
-        )}
-
-        {activeView === 'parking' && (
-          <div style={{ 
-            position: 'absolute', 
-            top: 0, 
-            left: 0, 
-            right: 0, 
-            bottom: 0, 
-            zIndex: 100, 
-            pointerEvents: 'none' // Allow clicks to pass through if needed, but we'll enable it on the child
-          }}>
-            <div style={{ pointerEvents: 'auto', height: '100%' }}>
-              <ParkingTracker />
-            </div>
-          </div>
+      <div className="main-content">
+        {activeView === 'traffic' ? (
+          <>
+            <TrafficMap 
+              junctions={junctions}
+              showHeatmap={showHeatmap}
+              routeData={routeStatus}
+              userLocation={userLocation}
+              setUserLocation={setUserLocation}
+              isManualMode={isManualMode}
+              addIncident={addIncident}
+            />
+            <ControlPanel 
+              showHeatmap={showHeatmap}
+              setShowHeatmap={setShowHeatmap}
+              onRouteSelect={setRouteStatus}
+              routeStatus={routeStatus}
+              userLocation={userLocation}
+              isManualMode={isManualMode}
+              setIsManualMode={setIsManualMode}
+              addIncident={addIncident}
+              incidents={incidents}
+            />
+          </>
+        ) : (
+          <ParkingTracker />
         )}
       </div>
     </APIProvider>
