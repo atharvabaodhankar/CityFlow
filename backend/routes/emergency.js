@@ -73,32 +73,15 @@ async function fetchPlaces(type, lat, lng, apiKey) {
   }));
 }
 
-// Helper to calculate distance in km between two lat/lng points
-function getDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371; // Radius of the earth in km
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  return R * c;
-}
-
 // GET /api/emergency/services — fetch all emergency service locations
 router.get('/emergency/services', async (req, res) => {
+  const cacheKey = 'cityflow:emergency:services';
   const start = Date.now();
   const apiKey = process.env.PLACES_API_KEY;
   
   // Allow custom center via query params
   const lat = parseFloat(req.query.lat) || SOLAPUR_CENTER.lat;
   const lng = parseFloat(req.query.lng) || SOLAPUR_CENTER.lng;
-
-  // Cache key includes lat/lng rounded to 2 decimal places (~1.1km precision)
-  const latKey = lat.toFixed(2);
-  const lngKey = lng.toFixed(2);
-  const cacheKey = `cityflow:emergency:services:${latKey}:${lngKey}`;
 
   try {
     // 1. Check cache
@@ -121,16 +104,11 @@ router.get('/emergency/services', async (req, res) => {
     const results = {};
     const fetches = SERVICE_TYPES.map(async (svc) => {
       const places = await fetchPlaces(svc.placeType, lat, lng, apiKey);
-      
-      // Calculate distance and sort by nearest
-      const sortedPlaces = places.map(p => ({
+      results[svc.key] = places.map(p => ({
         ...p,
-        distanceKm: getDistance(lat, lng, p.lat, p.lng),
         serviceType: svc.key,
         serviceLabel: svc.label,
-      })).sort((a, b) => a.distanceKm - b.distanceKm);
-
-      results[svc.key] = sortedPlaces;
+      }));
     });
 
     await Promise.all(fetches);
