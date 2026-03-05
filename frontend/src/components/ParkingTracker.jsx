@@ -1,8 +1,23 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Map, AdvancedMarker, InfoWindow } from '@vis.gl/react-google-maps';
+import { ParkingSquare, AlertTriangle, Zap, Package } from 'lucide-react';
 
 const API_BASE = 'http://localhost:3001/api';
 const SOLAPUR_CENTER = { lat: 17.6750, lng: 75.9100 };
+
+// Muted, civic status colors
+const STATUS = {
+  critical: { label: 'CRITICAL', color: '#DC2626', bg: 'rgba(220,38,38,0.08)' },
+  busy:     { label: 'BUSY',     color: '#D97706', bg: 'rgba(217,119,6,0.08)' },
+  available:{ label: 'AVAILABLE',color: '#16A34A', bg: 'rgba(22,163,74,0.08)' },
+};
+
+function getStatus(occupied, total) {
+  const pct = Math.round((occupied / total) * 100);
+  if (pct > 90) return { ...STATUS.critical, pct };
+  if (pct > 60) return { ...STATUS.busy, pct };
+  return { ...STATUS.available, pct };
+}
 
 export default function ParkingTracker() {
   const [zones, setZones] = useState([]);
@@ -12,7 +27,6 @@ export default function ParkingTracker() {
   const [infoWindowId, setInfoWindowId] = useState(null);
   const cardRefs = useRef({});
 
-  // --- Fetch parking locations from backend ---
   const fetchParkingData = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/parking/locations`);
@@ -20,40 +34,30 @@ export default function ParkingTracker() {
       if (data.data) {
         setZones(data.data);
         setCacheInfo({ source: data.source, timeMs: data.timeMs });
-        setLastUpdated(new Date().toLocaleTimeString());
+        setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       }
     } catch (err) {
       console.error('Failed to load parking data', err);
     }
   }, []);
 
-  useEffect(() => {
-    fetchParkingData();
-  }, [fetchParkingData]);
+  useEffect(() => { fetchParkingData(); }, [fetchParkingData]);
 
-  // --- 10s Live Simulator ---
+  // 10s simulator
   useEffect(() => {
     if (zones.length === 0) return;
     const interval = setInterval(() => {
       setZones(prev => prev.map(z => {
-        const change = Math.floor(Math.random() * 5) - 2; // -2 to +2
+        const change = Math.floor(Math.random() * 5) - 2;
         const newOccupied = Math.max(0, Math.min(z.total, z.occupied + change));
-        const illegalChange = Math.random() > 0.8 ? (Math.random() > 0.5 ? 1 : -1) : 0;
+        const illegalChange = Math.random() > 0.85 ? (Math.random() > 0.5 ? 1 : -1) : 0;
         const newIllegal = Math.max(0, z.illegal_count + illegalChange);
         return { ...z, occupied: newOccupied, illegal_count: newIllegal };
       }));
-      setLastUpdated(new Date().toLocaleTimeString());
+      setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     }, 10000);
     return () => clearInterval(interval);
   }, [zones.length]);
-
-  // --- Helpers ---
-  const getStatus = (occupied, total) => {
-    const pct = Math.round((occupied / total) * 100);
-    if (pct > 90) return { label: 'CRITICAL', color: '#EF4444', pct };
-    if (pct > 60) return { label: 'BUSY', color: '#F59E0B', pct };
-    return { label: 'AVAILABLE', color: '#22C55E', pct };
-  };
 
   const handleCardClick = (zone) => {
     setSelectedId(zone.id);
@@ -63,41 +67,19 @@ export default function ParkingTracker() {
   const handleMarkerClick = (zone) => {
     setSelectedId(zone.id);
     setInfoWindowId(zone.id);
-    // Scroll sidebar to card
-    const cardEl = cardRefs.current[zone.id];
-    if (cardEl) {
-      cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
-  // --- Styles ---
-  const containerStyle = {
-    display: 'flex',
-    width: '100%',
-    height: '100%',
-    fontFamily: "'Inter', sans-serif",
-  };
-
-  const mapPanelStyle = {
-    width: '65%',
-    height: '100%',
-    position: 'relative',
-  };
-
-  const sidebarStyle = {
-    width: '35%',
-    height: '100%',
-    backgroundColor: '#0D1B3E',
-    overflowY: 'auto',
-    padding: '20px',
-    boxSizing: 'border-box',
-    borderLeft: '1px solid rgba(255,255,255,0.08)',
+    const el = cardRefs.current[zone.id];
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   return (
-    <div style={containerStyle}>
-      {/* ===== LEFT: Map Panel ===== */}
-      <div style={mapPanelStyle}>
+    <div style={{
+      display: 'flex',
+      width: '100%',
+      height: '100%',
+      fontFamily: "var(--font-family)",
+    }}>
+      {/* ===== LEFT: Map ===== */}
+      <div style={{ width: '65%', height: '100%', position: 'relative' }}>
         <Map
           defaultCenter={SOLAPUR_CENTER}
           defaultZoom={13}
@@ -108,6 +90,7 @@ export default function ParkingTracker() {
         >
           {zones.map(zone => {
             const { color } = getStatus(zone.occupied, zone.total);
+            const isActive = selectedId === zone.id;
             return (
               <AdvancedMarker
                 key={zone.id}
@@ -116,28 +99,24 @@ export default function ParkingTracker() {
               >
                 <div style={{
                   background: color,
-                  color: 'white',
+                  color: '#fff',
                   borderRadius: '50%',
-                  width: '36px',
-                  height: '36px',
+                  width: isActive ? '40px' : '34px',
+                  height: isActive ? '40px' : '34px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '16px',
-                  fontWeight: 'bold',
-                  border: '2px solid white',
-                  boxShadow: `0 2px 8px rgba(0,0,0,0.4)`,
+                  border: `2px solid ${isActive ? '#fff' : 'rgba(255,255,255,0.7)'}`,
+                  boxShadow: `0 2px 8px rgba(0,0,0,0.35)`,
                   cursor: 'pointer',
-                  transition: 'transform 0.2s',
-                  transform: selectedId === zone.id ? 'scale(1.3)' : 'scale(1)',
+                  transition: 'all 180ms cubic-bezier(0.4, 0, 0.2, 1)',
                 }}>
-                  🅿
+                  <ParkingSquare size={isActive ? 18 : 15} strokeWidth={2.2} />
                 </div>
               </AdvancedMarker>
             );
           })}
 
-          {/* InfoWindow for selected marker */}
           {infoWindowId && (() => {
             const zone = zones.find(z => z.id === infoWindowId);
             if (!zone) return null;
@@ -148,22 +127,23 @@ export default function ParkingTracker() {
                 position={{ lat: zone.lat, lng: zone.lng }}
                 onCloseClick={() => { setInfoWindowId(null); setSelectedId(null); }}
                 headerContent={
-                  <b style={{ color: '#000', fontSize: '14px' }}>{zone.name}</b>
+                  <span style={{ color: '#1a1a1a', fontSize: '13px', fontWeight: 600 }}>{zone.name}</span>
                 }
               >
-                <div style={{ padding: '4px', color: '#333', fontSize: '13px', minWidth: '180px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <span>{zone.occupied}/{zone.total} slots</span>
+                <div style={{ padding: '2px 0', color: '#444', fontSize: '12px', minWidth: '170px', fontFamily: 'Inter, sans-serif' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <span style={{ fontWeight: 500 }}>{zone.occupied}/{zone.total} slots</span>
                     <span style={{
                       backgroundColor: color,
-                      color: label === 'BUSY' ? '#000' : '#fff',
-                      padding: '2px 8px',
-                      borderRadius: '12px',
-                      fontSize: '11px',
-                      fontWeight: 'bold',
+                      color: '#fff',
+                      padding: '1px 7px',
+                      borderRadius: '3px',
+                      fontSize: '10px',
+                      fontWeight: 600,
+                      letterSpacing: '0.03em',
                     }}>{label}</span>
                   </div>
-                  <div style={{ color: '#0891b2', fontWeight: '600' }}>
+                  <div style={{ color: '#0070C0', fontWeight: 600, fontSize: '12px' }}>
                     {available} available
                   </div>
                 </div>
@@ -174,41 +154,54 @@ export default function ParkingTracker() {
       </div>
 
       {/* ===== RIGHT: Sidebar ===== */}
-      <div style={sidebarStyle}>
-        {/* Sidebar Header */}
+      <div style={{
+        width: '35%',
+        height: '100%',
+        backgroundColor: '#0D1B3E',
+        overflowY: 'auto',
+        padding: '20px',
+        boxSizing: 'border-box',
+        borderLeft: '1px solid rgba(255,255,255,0.06)',
+      }}>
+        {/* Header */}
         <div style={{ marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ color: '#fff', fontSize: '22px', fontWeight: 800, margin: 0 }}>
-              🅿 Live Parking
+            <h2 style={{ color: '#E8ECF1', fontSize: '1rem', fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ParkingSquare size={18} strokeWidth={2} style={{ color: '#0070C0' }} />
+              Live Parking
             </h2>
             {cacheInfo && (
               <span style={{
-                background: cacheInfo.source === 'redis' ? 'rgba(0, 184, 217, 0.15)' : 'rgba(255, 255, 255, 0.1)',
-                border: '1px solid rgba(255,255,255,0.2)',
-                padding: '3px 8px',
-                borderRadius: '4px',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                color: cacheInfo.source === 'redis' ? '#00B8D9' : '#94a3b8',
+                background: cacheInfo.source === 'redis' ? 'rgba(0,112,192,0.12)' : 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                padding: '2px 8px',
+                borderRadius: '3px',
+                fontSize: '0.65rem',
+                fontWeight: 600,
+                color: cacheInfo.source === 'redis' ? '#0070C0' : '#5A6A7E',
                 textTransform: 'uppercase',
+                letterSpacing: '0.04em',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px',
               }}>
-                {cacheInfo.source === 'redis' ? '⚡ Redis Hit' : '📦 Miss'}
-                <span style={{ opacity: 0.6 }}>|</span>
+                {cacheInfo.source === 'redis'
+                  ? <><Zap size={9} /> HIT</>
+                  : <><Package size={9} /> MISS</>
+                }
+                <span style={{ opacity: 0.25 }}>|</span>
                 {cacheInfo.timeMs}ms
               </span>
             )}
           </div>
-          <p style={{ color: '#64748b', fontSize: '13px', margin: '4px 0 0 0' }}>
-            Last updated: {lastUpdated}
+          <p style={{ color: '#5A6A7E', fontSize: '0.72rem', margin: '6px 0 0 0', fontWeight: 500 }}>
+            Last updated {lastUpdated}
           </p>
         </div>
 
         {/* Cards */}
         {zones.map(zone => {
-          const { label, color, pct } = getStatus(zone.occupied, zone.total);
+          const { label, color, bg, pct } = getStatus(zone.occupied, zone.total);
           const available = zone.total - zone.occupied;
           const isSelected = selectedId === zone.id;
 
@@ -218,32 +211,46 @@ export default function ParkingTracker() {
               ref={el => { cardRefs.current[zone.id] = el; }}
               onClick={() => handleCardClick(zone)}
               style={{
-                backgroundColor: '#1A2F5A',
-                borderRadius: '12px',
-                padding: '16px',
-                marginBottom: '12px',
+                backgroundColor: '#152244',
+                borderRadius: '8px',
+                padding: '14px',
+                marginBottom: '8px',
                 border: isSelected
-                  ? '2px solid #00B8D9'
-                  : `1px solid ${color}40`,
+                  ? '1px solid #0070C0'
+                  : '1px solid rgba(255,255,255,0.05)',
                 boxShadow: isSelected
-                  ? '0 0 15px rgba(0, 184, 217, 0.3)'
-                  : `0 0 12px ${color}15`,
+                  ? '0 0 0 1px rgba(0,112,192,0.2)'
+                  : 'none',
                 cursor: 'pointer',
-                transition: 'all 0.25s ease',
+                transition: 'all 180ms cubic-bezier(0.4, 0, 0.2, 1)',
+              }}
+              onMouseEnter={e => {
+                if (!isSelected) {
+                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                }
+              }}
+              onMouseLeave={e => {
+                if (!isSelected) {
+                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }
               }}
             >
-              {/* Top row: name + badge */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                <span style={{ color: '#fff', fontWeight: 'bold', fontSize: '16px' }}>
-                  🅿 {zone.name}
+              {/* Top row */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                <span style={{ color: '#E8ECF1', fontWeight: 600, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <ParkingSquare size={14} strokeWidth={2} style={{ color: '#5A6A7E' }} />
+                  {zone.name}
                 </span>
                 <span style={{
-                  backgroundColor: color,
-                  color: label === 'BUSY' ? '#000' : '#fff',
-                  padding: '3px 10px',
-                  borderRadius: '20px',
-                  fontSize: '11px',
-                  fontWeight: 'bold',
+                  backgroundColor: bg,
+                  color: color,
+                  padding: '2px 8px',
+                  borderRadius: '3px',
+                  fontSize: '0.65rem',
+                  fontWeight: 600,
+                  letterSpacing: '0.04em',
                 }}>
                   {label}
                 </span>
@@ -251,9 +258,9 @@ export default function ParkingTracker() {
 
               {/* Progress bar */}
               <div style={{
-                backgroundColor: '#0D1B3E',
-                borderRadius: '8px',
-                height: '8px',
+                backgroundColor: 'rgba(255,255,255,0.04)',
+                borderRadius: '4px',
+                height: '6px',
                 marginBottom: '10px',
                 overflow: 'hidden',
               }}>
@@ -261,33 +268,36 @@ export default function ParkingTracker() {
                   width: `${pct}%`,
                   backgroundColor: color,
                   height: '100%',
-                  borderRadius: '8px',
-                  transition: 'width 0.5s ease',
+                  borderRadius: '4px',
+                  transition: 'width 500ms cubic-bezier(0.4, 0, 0.2, 1)',
                 }} />
               </div>
 
               {/* Slot counts */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: zone.illegal_count > 0 ? '10px' : '0' }}>
-                <span style={{ color: '#94a3b8', fontSize: '13px' }}>
-                  {zone.occupied}/{zone.total} Slots Taken
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: zone.illegal_count > 0 ? '8px' : '0' }}>
+                <span style={{ color: '#8896A8', fontSize: '0.75rem', fontWeight: 500 }}>
+                  {zone.occupied}/{zone.total} occupied
                 </span>
-                <span style={{ color: '#00B8D9', fontWeight: 'bold', fontSize: '13px' }}>
-                  {available} Available
+                <span style={{ color: '#0070C0', fontWeight: 600, fontSize: '0.75rem' }}>
+                  {available} available
                 </span>
               </div>
 
               {/* Illegal warning */}
               {zone.illegal_count > 0 && (
                 <div style={{
-                  backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                  border: '1px solid #EF4444',
-                  borderRadius: '6px',
-                  padding: '6px 10px',
-                  color: '#EF4444',
-                  fontSize: '12px',
-                  fontWeight: 600,
+                  backgroundColor: 'rgba(220, 38, 38, 0.06)',
+                  borderRadius: '4px',
+                  padding: '5px 8px',
+                  color: '#DC2626',
+                  fontSize: '0.7rem',
+                  fontWeight: 500,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
                 }}>
-                  ⚠ {zone.illegal_count} Illegal Vehicles Detected
+                  <AlertTriangle size={12} strokeWidth={2} />
+                  {zone.illegal_count} illegal vehicle{zone.illegal_count > 1 ? 's' : ''} detected
                 </div>
               )}
             </div>
@@ -295,7 +305,7 @@ export default function ParkingTracker() {
         })}
 
         {zones.length === 0 && (
-          <div style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>
+          <div style={{ color: '#5A6A7E', textAlign: 'center', padding: '40px 0', fontSize: '0.8rem' }}>
             Loading parking zones...
           </div>
         )}
