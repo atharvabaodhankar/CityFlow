@@ -1,7 +1,7 @@
 /* ========================================
    CityFlow — Design System
    ======================================== */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 *,
 *::before,
@@ -12,24 +12,41 @@
 }
 
 :root {
-  /* CityFlow Theme */
+  /* CityFlow — Civic Color Palette */
   --bg-navy: #0D1B3E;
-  --bg-card: #1A2F5A;
-  --accent-cyan: #00B8D9;
-  --accent-cyan-glow: rgba(0, 184, 217, 0.4);
-  
-  --text-primary: #ffffff;
-  --text-secondary: #a0aebd;
-  --text-muted: #64748b;
+  --bg-card: #152244;
+  --bg-card-hover: #1A2B52;
+  --bg-surface: #111D3A;
 
-  --status-high: #ff4d4f;
-  --status-mod: #faad14;
-  --status-low: #52c41a;
+  --accent: #0070C0;
+  --accent-muted: rgba(0, 112, 192, 0.12);
 
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --text-primary: #E8ECF1;
+  --text-secondary: #8896A8;
+  --text-muted: #5A6A7E;
+
+  --status-high: #DC2626;
+  --status-mod: #D97706;
+  --status-low: #16A34A;
+  --status-high-bg: rgba(220, 38, 38, 0.1);
+  --status-mod-bg: rgba(217, 119, 6, 0.1);
+  --status-low-bg: rgba(22, 163, 74, 0.1);
+
+  --border: rgba(255, 255, 255, 0.06);
+  --border-hover: rgba(255, 255, 255, 0.12);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
+
+  --radius-sm: 4px;
   --radius-md: 8px;
+  --radius-lg: 12px;
 
-  --font-family: 'Inter', sans-serif;
+  --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 body {
@@ -39,63 +56,115 @@ body {
   overflow: hidden;
   height: 100vh;
   width: 100vw;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Utilities */
-.glass-panel {
-  background: rgba(26, 47, 90, 0.9);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* ========================================
+   Utilities
+   ======================================== */
+.solid-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
 }
 
-.btn-cyan {
-  background: var(--accent-cyan);
-  color: #000;
+/* Legacy alias */
+.glass-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
   border: none;
-  font-weight: 700;
+  font-weight: 600;
   padding: 8px 16px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.2s;
-  text-transform: uppercase;
+  transition: all var(--transition);
   font-size: 0.8rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
+}
+
+.btn-primary:hover {
+  background: #0080D6;
+  transform: scale(1.01);
+}
+
+.btn-primary:active {
+  transform: scale(0.99);
+}
+
+.btn-primary:disabled {
+  background: #1A2F5A;
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Legacy alias */
+.btn-cyan {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
 }
 
 .btn-cyan:hover {
-  background: #00e0ff;
-  box-shadow: 0 0 15px var(--accent-cyan-glow);
+  background: #0080D6;
+  transform: scale(1.01);
 }
 
 .btn-outline {
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid var(--border);
   color: var(--text-secondary);
   padding: 6px 12px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.8rem;
+  transition: all var(--transition);
 }
+
 .btn-outline:hover {
-  border-color: var(--text-primary);
+  border-color: var(--border-hover);
   color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.btn-outline:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* Badge styles */
 .badge {
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
-.badge.high { background: rgba(255, 77, 79, 0.2); color: var(--status-high); border: 1px solid var(--status-high); }
-.badge.mod { background: rgba(250, 173, 20, 0.2); color: var(--status-mod); border: 1px solid var(--status-mod); }
-.badge.low { background: rgba(82, 196, 26, 0.2); color: var(--status-low); border: 1px solid var(--status-low); }
 
-/* Layout */
+.badge.high { background: var(--status-high-bg); color: var(--status-high); }
+.badge.mod  { background: var(--status-mod-bg);  color: var(--status-mod);  }
+.badge.low  { background: var(--status-low-bg);  color: var(--status-low);  }
+
+/* ========================================
+   Layout
+   ======================================== */
 #root {
   height: 100%;
   display: flex;
@@ -103,23 +172,30 @@ body {
 }
 
 .navbar {
-  height: 60px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
   background: var(--bg-navy);
   z-index: 20;
 }
 
 .brand {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--accent-cyan);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  letter-spacing: -0.01em;
+}
+
+.brand-icon {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
 }
 
 .main-content {
@@ -128,46 +204,85 @@ body {
   overflow: hidden;
 }
 
-/* Markers */
+/* ========================================
+   Junction Markers
+   ======================================== */
 .junction-marker {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: transform var(--transition), background var(--transition-slow);
 }
-.junction-marker:hover { transform: scale(1.2); }
-.junction-marker.high { background: var(--status-high); box-shadow: 0 0 15px var(--status-high); }
-.junction-marker.mod { background: var(--status-mod); }
-.junction-marker.low { background: var(--status-low); }
 
-/* User Location Marker */
+.junction-marker:hover {
+  transform: scale(1.15);
+}
+
+.junction-marker.high {
+  background: var(--status-high);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.4);
+}
+
+.junction-marker.mod {
+  background: var(--status-mod);
+}
+
+.junction-marker.low {
+  background: var(--status-low);
+}
+
+/* ========================================
+   User Location Marker
+   ======================================== */
 .user-marker {
-  width: 18px;
-  height: 18px;
-  background: #2196F3;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
   border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 8px rgba(0, 112, 192, 0.5);
   position: relative;
 }
 
 .user-marker::after {
   content: '';
   position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
   border-radius: 50%;
-  border: 2px solid #2196F3;
-  animation: pulse-ring 2s infinite;
+  border: 1.5px solid var(--accent);
+  animation: pulse-ring 2.5s ease-out infinite;
 }
 
 @keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.7; }
-  100% { transform: scale(3); opacity: 0; }
+  0%   { transform: scale(1);   opacity: 0.5; }
+  100% { transform: scale(2.5); opacity: 0;   }
 }
 
+/* ========================================
+   Animations
+   ======================================== */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Loader mini (for inline spinners) */
+.loader-mini {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
