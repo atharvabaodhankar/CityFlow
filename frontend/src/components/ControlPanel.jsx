@@ -53,6 +53,17 @@ export default function ControlPanel({
 
   useEffect(() => { fetchServices(); }, [fetchServices]);
 
+  // Auto-dispatch nearest on category change
+  useEffect(() => {
+    if (services && services[activeCategory] && services[activeCategory].length > 0) {
+      const nearest = services[activeCategory][0];
+      // Only auto-dispatch if it's not already the dispatched ID to prevent infinite loops/flicker
+      if (dispatchedId !== nearest.id) {
+        handleDispatch(nearest);
+      }
+    }
+  }, [activeCategory, services]);
+
   const handleDispatch = async (place) => {
     if (!routesLib) return;
     setLoading(true);
@@ -71,7 +82,7 @@ export default function ControlPanel({
         travelMode: 'DRIVING',
       });
 
-      addIncident(`Route to ${place.name} (${place.serviceLabel})`, 'emergency');
+      addIncident(`Auto-Routed: ${place.name} (${place.distanceKm?.toFixed(1)}km)`, 'emergency');
       onRouteSelect(result);
     } catch (err) {
       console.error('Route failed:', err);
@@ -284,7 +295,7 @@ export default function ControlPanel({
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}>
-                      {place.address}
+                      {place.distanceKm?.toFixed(1)}km • {place.address}
                     </span>
                   </div>
                   <ChevronRight size={13} style={{ opacity: 0.35, flexShrink: 0, marginLeft: '8px' }} />
