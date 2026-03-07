@@ -17,40 +17,94 @@ try {
   console.warn('⚠️  Redis init failed (Parking):', err.message);
 }
 
-// Hardcoded parking zone metadata
-const PARKING_META = [
-  { name: "Railway Station Parking", address: "Railway Station Parking, Solapur, Maharashtra", total: 120, occupied: 98, illegal_count: 3 },
-  { name: "CBS Bus Stand Parking", address: "CBS Bus Stand Parking, Solapur, Maharashtra", total: 80, occupied: 52, illegal_count: 1 },
-  { name: "Siddheshwar Temple Parking", address: "Siddheshwar Temple Parking, Solapur, Maharashtra", total: 200, occupied: 189, illegal_count: 5 },
-  { name: "Market Yard Parking", address: "Market Yard Parking, Solapur, Maharashtra", total: 150, occupied: 91, illegal_count: 2 },
-  { name: "Solapur Mall Parking", address: "Solapur Mall Parking, Solapur, Maharashtra", total: 300, occupied: 140, illegal_count: 0 },
-];
-
-// Fallback coordinates (approximate) in case geocoding fails
-const FALLBACK_COORDS = [
-  { lat: 17.6557, lng: 75.9064 },  // Railway Station
-  { lat: 17.6780, lng: 75.9179 },  // CBS Bus Stand
-  { lat: 17.6842, lng: 75.9238 },  // Siddheshwar Temple
-  { lat: 17.6604, lng: 75.8948 },  // Market Yard
-  { lat: 17.6750, lng: 75.9100 },  // Solapur Mall area
-];
-
-// Geocode a single address using Google Geocoding API
-async function geocodeAddress(address, apiKey) {
-  const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (data.results && data.results.length > 0) {
-    return data.results[0].geometry.location; // { lat, lng }
+// Exact parking zone data with precise coordinates (no geocoding needed)
+const PARKING_ZONES = [
+  {
+    id: "p1",
+    name: "Siddheshwar Mandir Parking",
+    lat: 17.67078781169361,
+    lng: 75.90377493972765,
+    total: 200,
+    occupied: 178,
+    illegal_count: 5,
+    zone_type: "Religious"
+  },
+  {
+    id: "p2",
+    name: "Swimming Pool Parking",
+    lat: 17.672317304119826,
+    lng: 75.90223335759158,
+    total: 80,
+    occupied: 45,
+    illegal_count: 1,
+    zone_type: "Public"
+  },
+  {
+    id: "p3",
+    name: "Khatal Parking Service",
+    lat: 17.67575148013908,
+    lng: 75.9004537425203,
+    total: 60,
+    occupied: 54,
+    illegal_count: 4,
+    zone_type: "Commercial"
+  },
+  {
+    id: "p4",
+    name: "SMC Parking",
+    lat: 17.67693691376007,
+    lng: 75.9004385696551,
+    total: 150,
+    occupied: 89,
+    illegal_count: 2,
+    zone_type: "Municipal"
+  },
+  {
+    id: "p5",
+    name: "Maidan Road Street Parking",
+    lat: 17.668609610078217,
+    lng: 75.90565284861746,
+    total: 40,
+    occupied: 38,
+    illegal_count: 6,
+    zone_type: "Roadside"
+  },
+  {
+    id: "p6",
+    name: "Park Chowk Parking",
+    lat: 17.67087900854775,
+    lng: 75.90106975408519,
+    total: 100,
+    occupied: 42,
+    illegal_count: 0,
+    zone_type: "Public"
+  },
+  {
+    id: "p7",
+    name: "Bhakti Parking",
+    lat: 17.679750018680362,
+    lng: 75.89800232861083,
+    total: 75,
+    occupied: 70,
+    illegal_count: 3,
+    zone_type: "Private"
+  },
+  {
+    id: "p8",
+    name: "Northcourt Ground Parking",
+    lat: 17.67005377605374,
+    lng: 75.90189976333119,
+    total: 120,
+    occupied: 55,
+    illegal_count: 1,
+    zone_type: "Ground"
   }
-  return null;
-}
+];
 
-// --- API: Get Parking Locations (Geocoded + Cached) ---
+// --- API: Get Parking Locations (Cached) ---
 router.get('/parking/locations', async (req, res) => {
   const cacheKey = 'cityflow:parking:locations';
   const start = Date.now();
-  const apiKey = process.env.PLACES_API_KEY;
 
   try {
     // 1. Check Redis cache
@@ -66,33 +120,8 @@ router.get('/parking/locations', async (req, res) => {
       }
     }
 
-    // 2. Cache Miss → Geocode all addresses
-    const zones = [];
-    for (let i = 0; i < PARKING_META.length; i++) {
-      const meta = PARKING_META[i];
-      let coords = FALLBACK_COORDS[i];
-
-      if (apiKey) {
-        try {
-          const geocoded = await geocodeAddress(meta.address, apiKey);
-          if (geocoded) {
-            coords = geocoded;
-          }
-        } catch (geoErr) {
-          console.warn(`Geocoding failed for "${meta.name}", using fallback`, geoErr.message);
-        }
-      }
-
-      zones.push({
-        id: `parking-${i + 1}`,
-        name: meta.name,
-        lat: coords.lat,
-        lng: coords.lng,
-        total: meta.total,
-        occupied: meta.occupied,
-        illegal_count: meta.illegal_count,
-      });
-    }
+    // 2. Cache Miss → Return exact coordinates (no geocoding needed)
+    const zones = PARKING_ZONES;
 
     // 3. Cache in Redis (24hr TTL)
     if (redis) {
@@ -101,7 +130,7 @@ router.get('/parking/locations', async (req, res) => {
 
     const duration = Date.now() - start;
     return res.json({
-      source: 'geocoded',
+      source: 'database',
       timeMs: duration,
       data: zones
     });
